@@ -1,0 +1,61 @@
+adsorbente,contaminante,replica,remocion_porcentaje
+Carbon activado,Azul de metileno,1,97.2
+Carbon activado,Azul de metileno,2,97.3
+Carbon activado,Azul de metileno,3,95.9
+Carbon activado,Fenol,1,87.0
+Carbon activado,Fenol,2,86.0
+Carbon activado,Fenol,3,88.7
+Carbon activado,Plomo (Pb),1,93.9
+Carbon activado,Plomo (Pb),2,95.0
+Carbon activado,Plomo (Pb),3,93.5
+Carbon activado,Cadmio (Cd),1,92.1
+Carbon activado,Cadmio (Cd),2,90.1
+Carbon activado,Cadmio (Cd),3,92.2
+Carbon activado,Cromo (Cr),1,89.9
+Carbon activado,Cromo (Cr),2,88.7
+Carbon activado,Cromo (Cr),3,89.2
+Biochar de cascara de naranja,Azul de metileno,1,82.7
+Biochar de cascara de naranja,Azul de metileno,2,80.8
+Biochar de cascara de naranja,Azul de metileno,3,82.2
+Biochar de cascara de naranja,Fenol,1,69.2
+Biochar de cascara de naranja,Fenol,2,67.1
+Biochar de cascara de naranja,Fenol,3,69.2
+Biochar de cascara de naranja,Plomo (Pb),1,79.7
+Biochar de cascara de naranja,Plomo (Pb),2,80.4
+Biochar de cascara de naranja,Plomo (Pb),3,78.3
+Biochar de cascara de naranja,Cadmio (Cd),1,72.4
+Biochar de cascara de naranja,Cadmio (Cd),2,75.2
+Biochar de cascara de naranja,Cadmio (Cd),3,75.2
+Biochar de cascara de naranja,Cromo (Cr),1,70.8
+Biochar de cascara de naranja,Cromo (Cr),2,69.4
+Biochar de cascara de naranja,Cromo (Cr),3,69.8
+Zeolita natural,Azul de metileno,1,58.5
+Zeolita natural,Azul de metileno,2,57.2
+Zeolita natural,Azul de metileno,3,59.8
+Zeolita natural,Fenol,1,46.4
+Zeolita natural,Fenol,2,44.8
+Zeolita natural,Fenol,3,46.6
+Zeolita natural,Plomo (Pb),1,91.4
+Zeolita natural,Plomo (Pb),2,93.7
+Zeolita natural,Plomo (Pb),3,93.6
+Zeolita natural,Cadmio (Cd),1,88.1
+Zeolita natural,Cadmio (Cd),2,88.6
+Zeolita natural,Cadmio (Cd),3,88.8
+Zeolita natural,Cromo (Cr),1,77.2
+Zeolita natural,Cromo (Cr),2,77.9
+Zeolita natural,Cromo (Cr),3,74.1
+Arcilla bentonitica,Azul de metileno,1,65.4
+Arcilla bentonitica,Azul de metileno,2,66.4
+Arcilla bentonitica,Azul de metileno,3,65.2
+Arcilla bentonitica,Fenol,1,54.4
+Arcilla bentonitica,Fenol,2,52.4
+Arcilla bentonitica,Fenol,3,55.5
+Arcilla bentonitica,Plomo (Pb),1,81.1
+Arcilla bentonitica,Plomo (Pb),2,79.5
+Arcilla bentonitica,Plomo (Pb),3,81.7
+Arcilla bentonitica,Cadmio (Cd),1,76.2
+Arcilla bentonitica,Cadmio (Cd),2,75.8
+Arcilla bentonitica,Cadmio (Cd),3,76.9
+Arcilla bentonitica,Cromo (Cr),1,67.6
+Arcilla bentonitica,Cromo (Cr),2,67.8
+Arcilla bentonitica,Cromo (Cr),3,70.5
