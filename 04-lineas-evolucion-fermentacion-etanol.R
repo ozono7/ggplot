@@ -12,11 +12,11 @@
 #
 # Descripción: Un ejercicio con gráficos de líneas de la familia de
 #   gráficos de https://r-graph-gallery.com/ (sección Evolution).
-#   Usamos mediciones reales de la concentración de glucosa y de etanol
+#   Usamos mediciones de la concentración de glucosa y de etanol
 #   durante una fermentación alcohólica con la levadura Saccharomyces
 #   cerevisiae, el microorganismo que produce el etanol de las bebidas
 #   fermentadas y del bioetanol. Todo se calcula de cero: los datos van
-#   primero como mediciones reales (CSV) y cada valor (media y desviación
+#   primero como mediciones (CSV) y cada valor (media y desviación
 #   estándar por tiempo, rendimiento de etanol) se deriva de los datos.
 #
 # La fermentación alcohólica: la levadura consume la glucosa del medio y
@@ -56,7 +56,7 @@ suppressWarnings(try(Sys.setlocale("LC_ALL", "C.UTF-8"), silent = TRUE))
 library(tidyverse)
 
 # --------------------------------------------------------------------------
-# 2. Leer los datos (mediciones reales, formato largo)
+# 2. Leer los datos (mediciones, formato largo)
 # --------------------------------------------------------------------------
 datos <- read_csv("datos_fermentacion_etanol.csv", show_col_types = FALSE)
 

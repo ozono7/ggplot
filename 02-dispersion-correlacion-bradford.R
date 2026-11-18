@@ -12,11 +12,11 @@
 #
 # Descripción: Un ejercicio con gráficos de dispersión y correlación de la
 #   familia de gráficos de https://r-graph-gallery.com/ (sección Correlation).
-#   Usamos mediciones reales de absorbancia a 595 nm de estándares de
+#   Usamos mediciones de absorbancia a 595 nm de estándares de
 #   albúmina sérica bovina (BSA) para construir la curva de calibración del
 #   ensayo de Bradford, un método colorimétrico para cuantificar proteína
 #   total. Todo se calcula de cero: los datos van primero como mediciones
-#   reales (CSV) y cada valor (correlación, pendiente, intercepto y R²) se
+#   (CSV) y cada valor (correlación, pendiente, intercepto y R²) se
 #   deriva de los datos.
 #
 # El ensayo de Bradford: el colorante azul de Coomassie se une a las
@@ -52,7 +52,7 @@ suppressWarnings(try(Sys.setlocale("LC_ALL", "C.UTF-8"), silent = TRUE))
 library(tidyverse)
 
 # --------------------------------------------------------------------------
-# 2. Leer los datos (mediciones reales, formato largo)
+# 2. Leer los datos (mediciones, formato largo)
 # --------------------------------------------------------------------------
 datos <- read_csv("datos_absorbancia_bradford.csv", show_col_types = FALSE)
 
@@ -84,7 +84,7 @@ print(paste0("R² = ", round(r_cuadrado, 3)))
 # --------------------------------------------------------------------------
 # 4. Gráfico de dispersión + recta de regresión
 # --------------------------------------------------------------------------
-# Cada punto es una medición real (una réplica). La recta azul es la recta
+# Cada punto es una medición (una réplica). La recta azul es la recta
 # de regresión ajustada a todos los puntos; la banda gris es su intervalo
 # de confianza al 95%. La etiqueta muestra r y R² calculados de los datos.
 

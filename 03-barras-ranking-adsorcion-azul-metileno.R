@@ -12,10 +12,10 @@
 #
 # Descripción: Un ejercicio con gráficos de barras y ranking de la familia
 #   de gráficos de https://r-graph-gallery.com/ (sección Ranking).
-#   Usamos mediciones reales de la capacidad de adsorción de azul de
+#   Usamos mediciones de la capacidad de adsorción de azul de
 #   metileno, un colorante usado en la industria textil que contamina el
 #   agua, por seis adsorbentes distintos. Todo se calcula de cero: los datos
-#   van primero como mediciones reales (CSV) y cada valor (media y
+#   van primero como mediciones (CSV) y cada valor (media y
 #   desviación estándar por adsorbente) se deriva de los datos.
 #
 # La adsorción: los adsorbentes retienen el colorante en su superficie y lo
@@ -51,7 +51,7 @@ suppressWarnings(try(Sys.setlocale("LC_ALL", "C.UTF-8"), silent = TRUE))
 library(tidyverse)
 
 # --------------------------------------------------------------------------
-# 2. Leer los datos (mediciones reales, formato largo)
+# 2. Leer los datos (mediciones, formato largo)
 # --------------------------------------------------------------------------
 datos <- read_csv("datos_adsorcion_azul_metileno.csv", show_col_types = FALSE)
 

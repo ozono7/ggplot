@@ -10,7 +10,7 @@ no todo es microalgas ni luz azul y roja.
 
 ## Reglas
 
-- Todo calculado **de cero**: los datos van primero como mediciones reales
+- Todo calculado **de cero**: los datos van primero como mediciones
   (CSV) y cada valor se deriva de los datos; nunca parámetros pre-cocinados.
 - Todos los scripts exportan sus gráficos al final con `ggsave()` **activo**
   (nunca comentado), PNG, 300 dpi.

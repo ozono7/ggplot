@@ -12,11 +12,11 @@
 #
 # Descripción: Un ejercicio con un mapa de calor de la familia de
 #   gráficos de https://r-graph-gallery.com/ (sección Correlation y
-#   Heatmap). Usamos mediciones reales de la remoción de cinco
+#   Heatmap). Usamos mediciones de la remoción de cinco
 #   contaminantes del agua (azul de metileno, fenol, plomo, cadmio y
 #   cromo) por cuatro adsorbentes (carbón activado, biochar de cáscara
 #   de naranja, zeolita natural y arcilla bentonítica). Todo se calcula
-#   de cero: los datos van primero como mediciones reales (CSV) y cada
+#   de cero: los datos van primero como mediciones (CSV) y cada
 #   valor del mapa (la remoción media de cada celda, su desviación
 #   estándar, la remoción media de cada adsorbente y el mejor
 #   adsorbente para cada contaminante) se deriva de los datos.
@@ -73,7 +73,7 @@ suppressWarnings(try(Sys.setlocale("LC_ALL", "C.UTF-8"), silent = TRUE))
 library(tidyverse)
 
 # --------------------------------------------------------------------------
-# 2. Leer los datos (mediciones reales, formato largo)
+# 2. Leer los datos (mediciones, formato largo)
 # --------------------------------------------------------------------------
 datos <- read_csv("datos_remocion_contaminantes_adsorbentes.csv", show_col_types = FALSE)
 

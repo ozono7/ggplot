@@ -12,10 +12,10 @@
 #
 # Descripción: Un ejercicio con gráficos de caja y de violín de la
 #   familia de gráficos de https://r-graph-gallery.com/ (sección
-#   Distribution). Usamos mediciones reales de la actividad de la
+#   Distribution). Usamos mediciones de la actividad de la
 #   alfa-amilasa, una enzima que rompe el almidón, medida a cinco valores
 #   de pH. Todo se calcula de cero: los datos van primero como mediciones
-#   reales (CSV) y cada valor (mediana, cuartiles, rango intercuartílico,
+#   (CSV) y cada valor (mediana, cuartiles, rango intercuartílico,
 #   media y desviación estándar por pH) se deriva de los datos.
 #
 # La alfa-amilasa y el pH: la actividad de una enzima depende del pH del
@@ -58,7 +58,7 @@ suppressWarnings(try(Sys.setlocale("LC_ALL", "C.UTF-8"), silent = TRUE))
 library(tidyverse)
 
 # --------------------------------------------------------------------------
-# 2. Leer los datos (mediciones reales, formato largo)
+# 2. Leer los datos (mediciones, formato largo)
 # --------------------------------------------------------------------------
 datos <- read_csv("datos_actividad_amilasa_ph.csv", show_col_types = FALSE)
 
