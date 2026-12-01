@@ -26,3 +26,4 @@ no todo es microalgas ni luz azul y roja.
 | 04 | `04-lineas-evolucion-fermentacion-etanol.R` | Líneas y evolución: fermentación alcohólica con *Saccharomyces cerevisiae* (glucosa y etanol en el tiempo) |
 | 05 | `05-caja-violin-actividad-amilasa-ph.R` | Caja y violín: actividad de la alfa-amilasa según el pH (mediana, cuartiles y forma de la distribución por grupo) |
 | 06 | `06-mapa-calor-remocion-contaminantes.R` | Mapa de calor: remoción de contaminantes del agua según el adsorbente (remoción media por celda, 4 adsorbentes × 5 contaminantes) |
+| 07 | `07-pastel-composicion-amaranto.R` | Pastel (parte de un todo): composición proximal de la harina de amaranto (porcentaje medio por componente, n = 3 muestras) |
