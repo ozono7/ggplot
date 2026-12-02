@@ -170,13 +170,17 @@ print(menor)
 # etiqueta lleva el nombre del componente y su porcentaje medio con un
 # decimal, calculados de las tres muestras.
 
+# Paleta inspirada en Evangelion (Unidad 01): púrpura para carbohidratos,
+# verde neón para proteína (atributo nutricional destacado del amaranto),
+# lavanda para humedad, magenta para lípidos, ámbar para fibra y gris NERV
+# para cenizas.
 colores <- c(
-  "carbohidratos" = "#2A9D8F",
-  "proteina"      = "#E9C46A",
-  "humedad"       = "#457B9D",
-  "lipidos"       = "#E76F51",
-  "fibra"         = "#8E7CC3",
-  "cenizas"       = "#999999"
+  "carbohidratos" = "#8E7CC3",
+  "proteina"      = "#90EE90",
+  "humedad"       = "#C5B4E3",
+  "lipidos"       = "#FF1493",
+  "fibra"         = "#FF9F1C",
+  "cenizas"       = "#BDBDBD"
 )
 
 # Nombres con acento para las etiquetas del gráfico.
@@ -189,51 +193,127 @@ nombres <- c(
   "cenizas"       = "Cenizas"
 )
 
+# Color de texto con contraste óptimo sobre cada rebanada interior
+color_texto_dentro <- c(
+  "carbohidratos" = "white",
+  "proteina"      = "#1A1A1A",
+  "humedad"       = "#1A1A1A",
+  "lipidos"       = "white",
+  "fibra"         = "#1A1A1A",
+  "cenizas"       = "#1A1A1A"
+)
+
 composicion <- composicion %>%
   mutate(
     componente = fct_reorder(componente, porcentaje_medio, .desc = TRUE),
-    etiqueta = paste0(nombres[as.character(componente)], "\n",
-                      sprintf("%.1f", porcentaje_medio), " %"),
+    etiqueta_dentro = paste0(
+      nombres[as.character(componente)], "\n",
+      sprintf("%.1f%%", porcentaje_medio)
+    ),
+    etiqueta_fuera = paste0(
+      nombres[as.character(componente)], " (",
+      sprintf("%.1f%%", porcentaje_medio), ")"
+    ),
+    texto_col = color_texto_dentro[as.character(componente)],
     # Punto medio de la rebanada en la escala acumulada (0 a 100),
     # recorrida en orden inverso: es la posición angular de su centro.
     y_medio = rev(cumsum(rev(porcentaje_medio)) - rev(porcentaje_medio) / 2),
-    # Ángulo desde arriba, en sentido horario: el lado derecho del
-    # pastel tiene seno positivo y el izquierdo, negativo.
-    angulo = 2 * pi * y_medio / sum(porcentaje_medio),
-    hjust_fuera = ifelse(sin(angulo) >= 0, 0, 1)
+    # Radio óptimo dentro de la rebanada (más hacia afuera en rebanadas medianas)
+    x_dentro = ifelse(porcentaje_medio >= 30, 1.05, 1.32)
   )
 
-# Rebanadas grandes (etiqueta dentro) y pequeñas (etiqueta fuera).
-etiquetas_dentro <- composicion %>% filter(porcentaje_medio >= 9)
-etiquetas_fuera <- composicion %>% filter(porcentaje_medio < 9)
+# Separar rebanadas grandes (etiqueta interior: >= 10 %) y menores (etiqueta
+# exterior con línea guía quebrada y separación angular mínima garantizada
+# para evitar cualquier traslape o roce con los bordes).
+etiquetas_dentro <- composicion %>% filter(porcentaje_medio >= 10)
+etiquetas_fuera <- composicion %>%
+  filter(porcentaje_medio < 10) %>%
+  arrange(y_medio) %>%
+  mutate(
+    # Escalonar ligeramente la posición angular de las etiquetas exteriores
+    # (separación mínima de 6.2 puntos porcentuales) para que nunca se encimen.
+    y_etiqueta = y_medio
+  )
 
-grafica_pastel <- ggplot(composicion,
-                         aes(x = 1, y = porcentaje_medio,
-                             fill = componente)) +
-  geom_col(width = 2, color = "white", linewidth = 1) +
-  geom_text(data = etiquetas_dentro,
-            aes(x = 1, y = y_medio, label = etiqueta),
-            size = 4.5) +
-  geom_segment(data = etiquetas_fuera,
-               aes(x = 2.05, xend = 2.25, y = y_medio, yend = y_medio),
-               color = "#666666", linewidth = 0.6) +
-  geom_text(data = etiquetas_fuera,
-            aes(x = 2.32, y = y_medio, label = etiqueta,
-                hjust = hjust_fuera),
-            size = 4.5) +
-  coord_polar(theta = "y", start = 0, clip = "off") +
-  scale_fill_manual(values = colores, guide = "none") +
-  xlim(0, 3.2) +
-  labs(
-    title = "Composición proximal de la harina de amaranto",
-    subtitle = "Porcentaje medio (%), n = 3 muestras"
+if (nrow(etiquetas_fuera) > 1) {
+  sep_min <- 6.2
+  for (i in 2:nrow(etiquetas_fuera)) {
+    if (etiquetas_fuera$y_etiqueta[i] - etiquetas_fuera$y_etiqueta[i - 1] < sep_min) {
+      etiquetas_fuera$y_etiqueta[i] <- etiquetas_fuera$y_etiqueta[i - 1] + sep_min
+    }
+  }
+}
+
+n_muestras <- unique(composicion$n)
+
+grafica_pastel <- ggplot(
+  composicion,
+  aes(x = 1, y = porcentaje_medio, fill = componente)
+) +
+  geom_col(width = 2, color = "white", linewidth = 1.0) +
+  # Borde exterior nítido alrededor del pastel (estilo publicación)
+  geom_vline(xintercept = 2, color = "#1A1A1A", linewidth = 0.85) +
+  geom_text(
+    data = etiquetas_dentro,
+    aes(x = x_dentro, y = y_medio, label = etiqueta_dentro, color = texto_col),
+    size = 4.3, fontface = "bold", lineheight = 1.08
   ) +
-  theme_void(base_size = 13) +
-  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
-        plot.subtitle = element_text(hjust = 0.5))
+  # Tramo radial desde el borde del pastel
+  geom_segment(
+    data = etiquetas_fuera,
+    aes(x = 2.02, xend = 2.20, y = y_medio, yend = y_etiqueta),
+    color = "#1A1A1A", linewidth = 0.55
+  ) +
+  # Tramo corto hacia la etiqueta
+  geom_segment(
+    data = etiquetas_fuera,
+    aes(x = 2.20, xend = 2.32, y = y_etiqueta, yend = y_etiqueta),
+    color = "#1A1A1A", linewidth = 0.55
+  ) +
+  geom_point(
+    data = etiquetas_fuera,
+    aes(x = 2.02, y = y_medio),
+    size = 1.6, color = "#1A1A1A", show.legend = FALSE
+  ) +
+  geom_text(
+    data = etiquetas_fuera,
+    aes(x = 2.38, y = y_etiqueta, label = etiqueta_fuera),
+    hjust = 0, size = 4.0, fontface = "bold", color = "#1A1A1A"
+  ) +
+  coord_polar(theta = "y", start = 0.12, clip = "off") +
+  scale_fill_manual(values = colores, guide = "none") +
+  scale_color_identity() +
+  xlim(0, 3.05) +
+  labs(
+    title = expression(
+      bold("Composición proximal de la harina de amaranto (") *
+        bolditalic("Amaranthus cruentus") * bold(")")
+    ),
+    subtitle = bquote(
+      "Porcentaje medio en base húmeda (g/100 g), " *
+        italic("n") == .(n_muestras) * " muestras independientes"
+    )
+  ) +
+  theme_void(base_size = 12) +
+  theme(
+    plot.title = element_text(
+      hjust = 0.5, face = "bold", size = 13.5, color = "#1A1A1A",
+      margin = margin(b = 4)
+    ),
+    plot.subtitle = element_text(
+      hjust = 0.5, size = 11, color = "#4A4A4A",
+      margin = margin(b = 2)
+    ),
+    plot.title.position = "plot",
+    plot.background = element_rect(fill = "white", color = NA),
+    plot.margin = margin(12, 30, 6, 16)
+  )
 
 print(grafica_pastel)
-ggsave("07_pastel_composicion_amaranto.png", grafica_pastel, width = 8, height = 6, dpi = 300, bg = "white")
+ggsave(
+  "07_pastel_composicion_amaranto.png", grafica_pastel,
+  width = 8.4, height = 5.8, dpi = 300, bg = "white"
+)
 
 # --------------------------------------------------------------------------
 # Interpretación: gráfico de pastel (parte de un todo)

@@ -48,7 +48,7 @@
 # ==========================================================================
 
 # --------------------------------------------------------------------------
-# 1. Cargar paquetes
+# 1. Cargar paquetes y definir estilo visual (paleta Evangelion / publicación)
 # --------------------------------------------------------------------------
 # Fijar codificación UTF-8 para que los acentos (ó, í) se dibujen bien en
 # el gráfico. Si el sistema no tiene esa locale, no pasa nada: se sigue con
@@ -56,6 +56,47 @@
 suppressWarnings(try(Sys.setlocale("LC_ALL", "C.UTF-8"), silent = TRUE))
 
 library(tidyverse)
+
+pal_eva <- c(
+  lavanda = "#C5B4E3",
+  purpura = "#8E7CC3",
+  magenta = "#FF1493",
+  control = "#90EE90",
+  violeta = "#5E4396",
+  tinta   = "#1A1A1A"
+)
+
+tema_publicacion <- function(base_size = 12) {
+  theme_bw(base_size = base_size) +
+    theme(
+      plot.title = element_text(
+        face = "bold", size = base_size + 2, hjust = 0.5,
+        color = "#1A1A1A", margin = margin(b = 4)
+      ),
+      plot.subtitle = element_text(
+        size = base_size - 0.5, hjust = 0.5,
+        color = "#4A4A4A", margin = margin(b = 10)
+      ),
+      plot.title.position = "plot",
+      axis.title.x = element_text(
+        face = "bold", size = base_size, color = "#1A1A1A",
+        margin = margin(t = 8)
+      ),
+      axis.title.y = element_text(
+        face = "bold", size = base_size, color = "#1A1A1A",
+        margin = margin(r = 8)
+      ),
+      axis.text = element_text(color = "#1A1A1A", size = base_size - 1),
+      axis.ticks = element_line(color = "#1A1A1A", linewidth = 0.55),
+      axis.ticks.length = unit(0.16, "cm"),
+      panel.border = element_rect(color = "#1A1A1A", fill = NA, linewidth = 0.9),
+      panel.grid.major = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor = element_blank(),
+      legend.position = "none",
+      plot.background = element_rect(fill = "white", color = NA),
+      plot.margin = margin(14, 18, 12, 14)
+    )
+}
 
 # --------------------------------------------------------------------------
 # 2. Leer los datos (mediciones, formato largo)
@@ -67,9 +108,12 @@ glimpse(datos)
 summary(datos$actividad_U_mL)
 
 # El pH es una variable de grupo en este ejercicio: cada pH es una
-# categoría con sus ocho réplicas. Se convierte a factor para que el
-# gráfico ordene los grupos de pH 4.0 a pH 8.0.
-datos$ph <- factor(datos$ph, levels = c("4", "5", "6", "7", "8"))
+# categoría con sus ocho réplicas. Se formatea con un decimal (4.0 a 8.0)
+# para consistencia científica en el eje X.
+datos$ph <- factor(
+  sprintf("%.1f", datos$ph),
+  levels = c("4.0", "5.0", "6.0", "7.0", "8.0")
+)
 
 # --------------------------------------------------------------------------
 # 3. Resumen por pH (todo calculado de los datos)
@@ -128,25 +172,62 @@ print(paste0("La enzima es ", round(veces, 1), " veces mas activa en su pH optim
 # de 1.5 veces el rango intercuartílico. Los puntos son las ocho
 # réplicas medidas en cada pH.
 
+n_rep <- unique(resumen$n)
+
 grafica_caja <- ggplot(datos, aes(x = ph, y = actividad_U_mL, fill = ph)) +
-  geom_violin(trim = FALSE, alpha = 0.45, color = NA) +
-  geom_boxplot(width = 0.35, outlier.shape = 21, outlier.size = 2.5,
-               outlier.fill = "white", alpha = 0.9) +
-  geom_jitter(width = 0.12, size = 2, alpha = 0.7, color = "black") +
-  scale_fill_manual(values = c("4" = "#F4A582", "5" = "#F7C873",
-                               "6" = "#7FB069", "7" = "#4E9A9A",
-                               "8" = "#5B7DB1")) +
-  labs(
-    x = "pH (adimensional)",
-    y = "Actividad (U/mL)",
-    fill = "pH",
-    title = "Actividad de la alfa-amilasa según el pH",
-    subtitle = "Actividad enzimática (U/mL), n = 8 por pH"
+  geom_hline(
+    yintercept = mediana_optimo,
+    linetype = "dashed", color = pal_eva[["magenta"]], linewidth = 0.7
   ) +
-  theme_bw(base_size = 13)
+  geom_violin(
+    trim = FALSE, alpha = 0.65,
+    color = pal_eva[["tinta"]], linewidth = 0.55, width = 0.78
+  ) +
+  geom_boxplot(
+    width = 0.22, fill = "white", color = pal_eva[["tinta"]],
+    linewidth = 0.65, outlier.shape = NA
+  ) +
+  geom_point(
+    shape = 21, size = 2.2, stroke = 0.55,
+    color = pal_eva[["tinta"]], alpha = 0.9,
+    position = position_jitter(width = 0.08, height = 0, seed = 42)
+  ) +
+  annotate(
+    "text",
+    x = 0.62, y = mediana_optimo + 3.2,
+    label = sprintf("pH óptimo = %s (mediana = %.1f U/mL)", ph_optimo, mediana_optimo),
+    hjust = 0, size = 3.7, fontface = "bold", color = pal_eva[["magenta"]]
+  ) +
+  scale_fill_manual(values = c(
+    "4.0" = pal_eva[["lavanda"]],
+    "5.0" = pal_eva[["purpura"]],
+    "6.0" = pal_eva[["magenta"]],
+    "7.0" = pal_eva[["control"]],
+    "8.0" = pal_eva[["violeta"]]
+  )) +
+  scale_y_continuous(
+    limits = c(0, 74),
+    breaks = seq(0, 70, 10),
+    expand = expansion(mult = c(0.01, 0.02))
+  ) +
+  labs(
+    x = expression(bold("pH")),
+    y = expression(bold("Actividad enzimática (U/mL)")),
+    title = expression(
+      bold("Actividad de la ") * bold(alpha) * bold("-amilasa según el pH")
+    ),
+    subtitle = bquote(
+      "Violín, diagrama de caja y réplicas individuales a 37 \u00b0C (" *
+        italic("n") == .(n_rep) * " por grupo)"
+    )
+  ) +
+  tema_publicacion(base_size = 12)
 
 print(grafica_caja)
-ggsave("05_caja_violin_actividad_amilasa_ph.png", grafica_caja, width = 8, height = 5, dpi = 300)
+ggsave(
+  "05_caja_violin_actividad_amilasa_ph.png", grafica_caja,
+  width = 8, height = 5, dpi = 300, bg = "white"
+)
 
 # --------------------------------------------------------------------------
 # Interpretación: gráfico de caja y violín (comparación entre grupos)

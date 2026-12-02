@@ -42,7 +42,7 @@
 # ==========================================================================
 
 # --------------------------------------------------------------------------
-# 1. Cargar paquetes
+# 1. Cargar paquetes y definir estilo visual (paleta Evangelion / publicación)
 # --------------------------------------------------------------------------
 # Fijar codificación UTF-8 para que los acentos (ó, í, µ, ²) se dibujen bien
 # en el gráfico. Si el sistema no tiene esa locale, no pasa nada: se sigue
@@ -50,6 +50,46 @@
 suppressWarnings(try(Sys.setlocale("LC_ALL", "C.UTF-8"), silent = TRUE))
 
 library(tidyverse)
+
+pal_eva <- c(
+  control = "#90EE90",
+  purpura = "#8E7CC3",
+  magenta = "#FF1493",
+  violeta = "#5E4396",
+  lavanda = "#C5B4E3",
+  tinta   = "#1A1A1A"
+)
+
+tema_publicacion <- function(base_size = 12) {
+  theme_bw(base_size = base_size) +
+    theme(
+      plot.title = element_text(
+        face = "bold", size = base_size + 2, hjust = 0.5,
+        color = "#1A1A1A", margin = margin(b = 4)
+      ),
+      plot.subtitle = element_text(
+        size = base_size - 0.5, hjust = 0.5,
+        color = "#4A4A4A", margin = margin(b = 10)
+      ),
+      plot.title.position = "plot",
+      axis.title.x = element_text(
+        face = "bold", size = base_size, color = "#1A1A1A",
+        margin = margin(t = 8)
+      ),
+      axis.title.y = element_text(
+        face = "bold", size = base_size, color = "#1A1A1A",
+        margin = margin(r = 8)
+      ),
+      axis.text = element_text(color = "#1A1A1A", size = base_size - 1),
+      axis.ticks = element_line(color = "#1A1A1A", linewidth = 0.55),
+      axis.ticks.length = unit(0.16, "cm"),
+      panel.border = element_rect(color = "#1A1A1A", fill = NA, linewidth = 0.9),
+      panel.grid.major = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor = element_blank(),
+      plot.background = element_rect(fill = "white", color = NA),
+      plot.margin = margin(14, 18, 12, 14)
+    )
+}
 
 # --------------------------------------------------------------------------
 # 2. Leer los datos (mediciones, formato largo)
@@ -69,12 +109,15 @@ summary(datos$absorbancia_595)
 # intercepto; R² dice qué proporción de la variación de la absorbancia se
 # explica por la concentración.
 
-r_pearson <- cor(datos$concentracion_ug_ml, datos$absorbancia_595)
+prueba_cor <- cor.test(datos$concentracion_ug_ml, datos$absorbancia_595)
+r_pearson <- unname(prueba_cor$estimate)
+p_valor <- prueba_cor$p.value
 
 modelo <- lm(absorbancia_595 ~ concentracion_ug_ml, data = datos)
 pendiente <- coef(modelo)[["concentracion_ug_ml"]]
 intercepto <- coef(modelo)[["(Intercept)"]]
 r_cuadrado <- summary(modelo)$r.squared
+n_total <- nrow(datos)
 
 print(paste0("r de Pearson = ", round(r_pearson, 3)))
 print(paste0("Pendiente = ", round(pendiente, 6), " unidades de absorbancia por µg/mL"))
@@ -84,36 +127,80 @@ print(paste0("R² = ", round(r_cuadrado, 3)))
 # --------------------------------------------------------------------------
 # 4. Gráfico de dispersión + recta de regresión
 # --------------------------------------------------------------------------
-# Cada punto es una medición (una réplica). La recta azul es la recta
-# de regresión ajustada a todos los puntos; la banda gris es su intervalo
-# de confianza al 95%. La etiqueta muestra r y R² calculados de los datos.
+# Cada punto es una medición (una réplica). La recta magenta es la recta
+# de regresión ajustada a todos los puntos; la banda lavanda es su intervalo
+# de confianza al 95 %. Las anotaciones estadísticas usan cursivas estándar
+# de publicación (y, x, r, R², p, n).
 
-etiqueta <- paste0(
-  "r = ", round(r_pearson, 3),
-  "   R² = ", round(r_cuadrado, 3)
+etiqueta_ecuacion <- sprintf(
+  "italic(y) == %.6f * italic(x) + %.3f",
+  pendiente, intercepto
+)
+etiqueta_p <- if (p_valor < 0.001) {
+  "italic(p) < 0.001"
+} else {
+  sprintf("italic(p) == %.3f", p_valor)
+}
+etiqueta_estad <- sprintf(
+  "italic(r) == %.3f * ',' ~~ italic(R)^2 == %.3f * ',' ~~ %s",
+  r_pearson, r_cuadrado, etiqueta_p
 )
 
 grafica_dispersion <- ggplot(
   datos,
   aes(x = concentracion_ug_ml, y = absorbancia_595)
 ) +
-  geom_point(size = 3, color = "#2E86AB", alpha = 0.8) +
-  geom_smooth(method = "lm", se = TRUE, color = "#F24236", linewidth = 1.1) +
+  geom_smooth(
+    method = "lm", se = TRUE,
+    color = pal_eva[["magenta"]], fill = pal_eva[["lavanda"]],
+    alpha = 0.45, linewidth = 1.15
+  ) +
+  geom_point(
+    shape = 21, size = 3.2, stroke = 0.75,
+    fill = pal_eva[["purpura"]], color = pal_eva[["tinta"]],
+    alpha = 0.92
+  ) +
+  annotate(
+    "rect",
+    xmin = 18, xmax = 345, ymin = 0.67, ymax = 0.85,
+    fill = "white", color = pal_eva[["tinta"]], linewidth = 0.55, alpha = 0.92
+  ) +
   annotate(
     "text",
-    x = 120, y = 0.78, label = etiqueta,
-    hjust = 0, size = 4.5, color = "#1a1a1a"
+    x = 34, y = 0.79, label = etiqueta_ecuacion, parse = TRUE,
+    hjust = 0, size = 3.85, color = pal_eva[["tinta"]]
+  ) +
+  annotate(
+    "text",
+    x = 34, y = 0.715, label = etiqueta_estad, parse = TRUE,
+    hjust = 0, size = 3.85, color = pal_eva[["violeta"]]
+  ) +
+  scale_x_continuous(
+    limits = c(-25, 830),
+    breaks = seq(0, 800, 200),
+    expand = c(0, 0)
+  ) +
+  scale_y_continuous(
+    limits = c(0, 0.90),
+    breaks = seq(0, 0.8, 0.2),
+    expand = expansion(mult = c(0.01, 0.02))
   ) +
   labs(
-    x = "Concentración de BSA (µg/mL)",
-    y = "Absorbancia a 595 nm",
+    x = expression(bold("Concentración de BSA (" * mu * "g/mL)")),
+    y = expression(bold("Absorbancia a 595 nm (") * bolditalic("A")[bold("595")] * bold(")")),
     title = "Curva de calibración de Bradford (BSA)",
-    subtitle = "Absorbancia a 595 nm vs concentración de proteína"
+    subtitle = bquote(
+      "Regresión lineal con intervalo de confianza al 95 % (" *
+        italic("n") == .(n_total) * " mediciones, 3 réplicas por estándar)"
+    )
   ) +
-  theme_bw(base_size = 13)
+  tema_publicacion(base_size = 12)
 
 print(grafica_dispersion)
-ggsave("02_dispersion_bradford.png", grafica_dispersion, width = 8, height = 5, dpi = 300)
+ggsave(
+  "02_dispersion_bradford.png", grafica_dispersion,
+  width = 8, height = 5, dpi = 300, bg = "white"
+)
 
 # --------------------------------------------------------------------------
 # Interpretación: dispersión + recta de regresión

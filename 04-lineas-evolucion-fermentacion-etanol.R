@@ -46,7 +46,7 @@
 # ==========================================================================
 
 # --------------------------------------------------------------------------
-# 1. Cargar paquetes
+# 1. Cargar paquetes y definir estilo visual (paleta Evangelion / publicación)
 # --------------------------------------------------------------------------
 # Fijar codificación UTF-8 para que los acentos (ó, í) se dibujen bien en
 # el gráfico. Si el sistema no tiene esa locale, no pasa nada: se sigue con
@@ -54,6 +54,52 @@
 suppressWarnings(try(Sys.setlocale("LC_ALL", "C.UTF-8"), silent = TRUE))
 
 library(tidyverse)
+
+pal_eva <- c(
+  control = "#90EE90",
+  purpura = "#8E7CC3",
+  magenta = "#FF1493",
+  violeta = "#5E4396",
+  tinta   = "#1A1A1A"
+)
+
+tema_publicacion <- function(base_size = 12) {
+  theme_bw(base_size = base_size) +
+    theme(
+      plot.title = element_text(
+        face = "bold", size = base_size + 2, hjust = 0.5,
+        color = "#1A1A1A", margin = margin(b = 4)
+      ),
+      plot.subtitle = element_text(
+        size = base_size - 0.5, hjust = 0.5,
+        color = "#4A4A4A", margin = margin(b = 8)
+      ),
+      plot.title.position = "plot",
+      axis.title.x = element_text(
+        face = "bold", size = base_size, color = "#1A1A1A",
+        margin = margin(t = 8)
+      ),
+      axis.title.y = element_text(
+        face = "bold", size = base_size, color = "#1A1A1A",
+        margin = margin(r = 8)
+      ),
+      axis.text = element_text(color = "#1A1A1A", size = base_size - 1),
+      axis.ticks = element_line(color = "#1A1A1A", linewidth = 0.55),
+      axis.ticks.length = unit(0.16, "cm"),
+      panel.border = element_rect(color = "#1A1A1A", fill = NA, linewidth = 0.9),
+      panel.grid.major = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor = element_blank(),
+      legend.position = "top",
+      legend.title = element_text(face = "bold", size = base_size - 0.5, color = "#1A1A1A"),
+      legend.text = element_text(size = base_size - 0.5, color = "#1A1A1A"),
+      legend.background = element_rect(fill = "white", color = NA),
+      legend.key = element_rect(fill = "white", color = NA),
+      legend.key.width = unit(1.4, "cm"),
+      legend.margin = margin(b = 2),
+      plot.background = element_rect(fill = "white", color = NA),
+      plot.margin = margin(14, 18, 12, 14)
+    )
+}
 
 # --------------------------------------------------------------------------
 # 2. Leer los datos (mediciones, formato largo)
@@ -132,33 +178,86 @@ print(paste0("La glucosa baja a la mitad (", round(mitad_glucosa, 1), " g/L) a l
 # Ordenar los compuestos para que la leyenda muestre primero la glucosa.
 resumen$compuesto <- factor(resumen$compuesto, levels = c("Glucosa", "Etanol"))
 datos$compuesto <- factor(datos$compuesto, levels = c("Glucosa", "Etanol"))
+n_rep <- unique(resumen$n)
+eficiencia_teorica <- 100 * rendimiento / 0.51
 
-grafica_lineas <- ggplot(resumen, aes(x = tiempo_h, y = media, color = compuesto, fill = compuesto)) +
+etiqueta_rend <- sprintf(
+  "italic(Y)[P/S] == %.2f ~ 'g/g' ~~ '(%.1f%% del teórico)'",
+  rendimiento, eficiencia_teorica
+)
+
+grafica_lineas <- ggplot(
+  resumen,
+  aes(x = tiempo_h, y = media, color = compuesto, fill = compuesto, shape = compuesto)
+) +
   geom_ribbon(
-    aes(ymin = media - desviacion, ymax = media + desviacion),
-    color = NA, alpha = 0.2
+    aes(ymin = pmax(media - desviacion, 0), ymax = media + desviacion),
+    color = NA, alpha = 0.22
   ) +
-  geom_line(linewidth = 1.1) +
+  geom_line(linewidth = 1.2) +
   geom_point(
     data = datos,
-    aes(x = tiempo_h, y = concentracion_g_L, color = compuesto),
-    size = 2, alpha = 0.7
+    aes(x = tiempo_h, y = concentracion_g_L, fill = compuesto, shape = compuesto),
+    size = 1.9, stroke = 0.4, color = pal_eva[["tinta"]], alpha = 0.55,
+    show.legend = FALSE
   ) +
-  geom_point(size = 3) +
-  scale_color_manual(values = c("Glucosa" = "#2E86AB", "Etanol" = "#F24236")) +
-  scale_fill_manual(values = c("Glucosa" = "#2E86AB", "Etanol" = "#F24236")) +
+  geom_point(
+    size = 3.2, stroke = 0.75, color = pal_eva[["tinta"]]
+  ) +
+  annotate(
+    "rect",
+    xmin = 41.5, xmax = 72.0, ymin = 81.5, ymax = 95.5,
+    fill = "white", color = pal_eva[["tinta"]], linewidth = 0.55, alpha = 0.92
+  ) +
+  annotate(
+    "text",
+    x = 56.75, y = 88.5, label = etiqueta_rend, parse = TRUE,
+    hjust = 0.5, size = 3.65, color = pal_eva[["tinta"]]
+  ) +
+  scale_color_manual(values = c(
+    "Glucosa" = pal_eva[["violeta"]],
+    "Etanol"  = pal_eva[["magenta"]]
+  )) +
+  scale_fill_manual(values = c(
+    "Glucosa" = pal_eva[["purpura"]],
+    "Etanol"  = pal_eva[["magenta"]]
+  )) +
+  scale_shape_manual(values = c(
+    "Glucosa" = 21,
+    "Etanol"  = 22
+  )) +
+  scale_x_continuous(
+    breaks = seq(0, 72, 12),
+    limits = c(-1.5, 74),
+    expand = c(0, 0)
+  ) +
+  scale_y_continuous(
+    breaks = seq(0, 100, 20),
+    limits = c(0, 106),
+    expand = expansion(mult = c(0.02, 0.02))
+  ) +
   labs(
-    x = "Tiempo (h)",
-    y = "Concentración (g/L)",
-    color = "Compuesto",
-    fill = "Compuesto",
-    title = "Fermentación alcohólica con Saccharomyces cerevisiae",
-    subtitle = "Glucosa y etanol (g/L), media ± DE, n = 3"
+    x = expression(bold("Tiempo (h)")),
+    y = expression(bold("Concentración (g/L)")),
+    color = "Compuesto:",
+    fill = "Compuesto:",
+    shape = "Compuesto:",
+    title = expression(
+      bold("Fermentación alcohólica con ") *
+        bolditalic("Saccharomyces cerevisiae")
+    ),
+    subtitle = bquote(
+      "Evolución de glucosa y etanol (media \u00b1 DE, " *
+        italic("n") == .(n_rep) * " réplicas a 30 \u00b0C)"
+    )
   ) +
-  theme_bw(base_size = 13)
+  tema_publicacion(base_size = 12)
 
 print(grafica_lineas)
-ggsave("04_lineas_fermentacion_etanol.png", grafica_lineas, width = 8, height = 5, dpi = 300)
+ggsave(
+  "04_lineas_fermentacion_etanol.png", grafica_lineas,
+  width = 8.2, height = 5.2, dpi = 300, bg = "white"
+)
 
 # --------------------------------------------------------------------------
 # Interpretación: gráfico de líneas (evolución en el tiempo)

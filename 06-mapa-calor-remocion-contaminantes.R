@@ -63,7 +63,7 @@
 # ==========================================================================
 
 # --------------------------------------------------------------------------
-# 1. Cargar paquetes
+# 1. Cargar paquetes y definir estilo visual (paleta Evangelion / publicación)
 # --------------------------------------------------------------------------
 # Fijar codificación UTF-8 para que los acentos (ó, í) se dibujen bien en
 # el gráfico. Si el sistema no tiene esa locale, no pasa nada: se sigue con
@@ -71,6 +71,46 @@
 suppressWarnings(try(Sys.setlocale("LC_ALL", "C.UTF-8"), silent = TRUE))
 
 library(tidyverse)
+
+# Tema unificado de nivel publicación para mapas de calor
+tema_publicacion_mapa <- function(base_size = 12) {
+  theme_bw(base_size = base_size) +
+    theme(
+      plot.title = element_text(
+        face = "bold", size = base_size + 2, hjust = 0.5,
+        color = "#1A1A1A", margin = margin(b = 4)
+      ),
+      plot.subtitle = element_text(
+        size = base_size - 0.5, hjust = 0.5,
+        color = "#4A4A4A", margin = margin(b = 10)
+      ),
+      plot.title.position = "plot",
+      axis.title.x = element_text(
+        face = "bold", size = base_size, color = "#1A1A1A",
+        margin = margin(t = 10)
+      ),
+      axis.title.y = element_text(
+        face = "bold", size = base_size, color = "#1A1A1A",
+        margin = margin(r = 10)
+      ),
+      axis.text.x = element_text(
+        color = "#1A1A1A", size = base_size - 1, lineheight = 1.05
+      ),
+      axis.text.y = element_text(color = "#1A1A1A", size = base_size - 1),
+      axis.ticks = element_line(color = "#1A1A1A", linewidth = 0.55),
+      axis.ticks.length = unit(0.14, "cm"),
+      panel.border = element_rect(color = "#1A1A1A", fill = NA, linewidth = 1.0),
+      panel.grid = element_blank(),
+      legend.title = element_text(
+        face = "bold", size = base_size - 0.5, color = "#1A1A1A",
+        margin = margin(b = 6)
+      ),
+      legend.text = element_text(size = base_size - 1, color = "#1A1A1A"),
+      legend.background = element_rect(fill = "white", color = NA),
+      plot.background = element_rect(fill = "white", color = NA),
+      plot.margin = margin(14, 18, 12, 14)
+    )
+}
 
 # --------------------------------------------------------------------------
 # 2. Leer los datos (mediciones, formato largo)
@@ -157,45 +197,81 @@ print(paste0("Remocion media global = ", round(media_global, 1), " %"))
 # calcula de los datos con fct_reorder, así que si cambian las
 # mediciones, el orden del mapa cambia con ellas.
 
+# Etiquetas con acentos correctos en español y salto de línea simétrico para
+# evitar rótulos inclinados en el eje X.
+etiquetas_adsorbente <- c(
+  "Carbon activado"                = "Carbón\nactivado",
+  "Biochar de cascara de naranja"  = "Biochar de\ncáscara de naranja",
+  "Zeolita natural"                = "Zeolita\nnatural",
+  "Arcilla bentonitica"            = "Arcilla\nbentonítica"
+)
+
 celdas <- celdas %>%
   mutate(
-    adsorbente = fct_reorder(adsorbente, remocion_media, .fun = mean),
+    adsorbente_etiqueta = etiquetas_adsorbente[adsorbente],
+    adsorbente_etiqueta = fct_reorder(adsorbente_etiqueta, remocion_media, .fun = mean),
     contaminante = fct_reorder(contaminante, remocion_media, .fun = mean)
   )
+
+n_rep <- unique(celdas$n)
 
 # --------------------------------------------------------------------------
 # 6. Mapa de calor: remoción media por adsorbente y contaminante
 # --------------------------------------------------------------------------
-# Cada celda es una combinación adsorbente-contaminante. El color de la
-# celda indica la remoción media de esa combinación: el azul oscuro es
-# una remoción alta (cerca del 100 %) y el azul claro es una remoción
-# baja. El número escrito dentro de cada celda es la remoción media en
-# porcentaje, con un decimal, calculado de las tres réplicas. El color
-# del número cambia según el fondo para que siempre se lea bien: blanco
-# sobre las celdas oscuras y gris oscuro sobre las claras.
+# Escala secuencial inspirada en Evangelion (lavanda claro → púrpura →
+# magenta intenso → carmesí profundo), coherente con el estilo visual de
+# publicación y con alta discriminación entre 45 % y 97 %.
 
-grafica_mapa <- ggplot(celdas, aes(x = adsorbente, y = contaminante,
-                                   fill = remocion_media)) +
-  geom_tile(color = "white", linewidth = 1) +
-  geom_text(aes(label = sprintf("%.1f", remocion_media),
-                color = remocion_media > 75),
-            size = 4.5) +
-  scale_fill_gradient(low = "#DEEBF7", high = "#08519C",
-                      name = "Remoción media (%)",
-                      limits = c(0, 100)) +
-  scale_color_manual(values = c("TRUE" = "white", "FALSE" = "#333333"),
-                     guide = "none") +
-  labs(
-    x = "Adsorbente",
-    y = "Contaminante",
-    title = "Remoción de contaminantes del agua según el adsorbente",
-    subtitle = "Remoción media (%), n = 3 por celda"
+grafica_mapa <- ggplot(
+  celdas,
+  aes(x = adsorbente_etiqueta, y = contaminante, fill = remocion_media)
+) +
+  geom_tile(color = "white", linewidth = 1.2) +
+  geom_text(
+    aes(
+      label = sprintf("%.1f%%", remocion_media),
+      color = remocion_media >= 72
+    ),
+    size = 4.2, fontface = "bold"
   ) +
-  theme_bw(base_size = 13) +
-  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+  scale_fill_gradientn(
+    colors = c("#F7F5FC", "#D8CEEE", "#8E7CC3", "#D81B7A", "#880E4F"),
+    values = c(0.00, 0.45, 0.70, 0.88, 1.00),
+    limits = c(0, 100),
+    breaks = seq(0, 100, 25),
+    name = "Remoción\nmedia (%)",
+    guide = guide_colorbar(
+      barwidth = unit(0.55, "cm"),
+      barheight = unit(6.8, "cm"),
+      frame.colour = "#1A1A1A",
+      frame.linewidth = 0.7,
+      ticks.colour = "#1A1A1A",
+      ticks.linewidth = 0.6
+    )
+  ) +
+  scale_color_manual(
+    values = c("TRUE" = "white", "FALSE" = "#1A1A1A"),
+    guide = "none"
+  ) +
+  scale_x_discrete(expand = c(0, 0)) +
+  scale_y_discrete(expand = c(0, 0)) +
+  coord_fixed(ratio = 0.58) +
+  labs(
+    x = expression(bold("Adsorbente")),
+    y = expression(bold("Contaminante")),
+    title = "Remoción de contaminantes del agua según el adsorbente",
+    subtitle = bquote(
+      "Remoción media (%), " * italic("n") == .(n_rep) *
+        " réplicas por celda (25 \u00b0C, pH 6.0)"
+    )
+  ) +
+  tema_publicacion_mapa(base_size = 12)
 
 print(grafica_mapa)
-ggsave("06_mapa_calor_remocion_contaminantes.png", grafica_mapa, width = 9, height = 5.5, dpi = 300)
+ggsave(
+  "06_mapa_calor_remocion_contaminantes.png", grafica_mapa,
+  width = 8.8, height = 5.4, dpi = 300, bg = "white"
+)
 
 # --------------------------------------------------------------------------
 # Interpretación: mapa de calor (matriz adsorbente x contaminante)
